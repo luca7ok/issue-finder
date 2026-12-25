@@ -1,0 +1,96 @@
+{
+  "free": {
+    "issue": {
+      "html_url": "https://github.com/aws/aws-cli/issues/11264",
+      "number": 11264,
+      "state": "open",
+      "assignees": []
+    },
+    "timeline": [
+      {
+        "event": "labeled"
+      },
+      {
+        "event": "labeled"
+      }
+    ]
+  },
+  "taken": {
+    "issue": {
+      "html_url": "https://github.com/nlohmann/json/issues/6027",
+      "number": 6027,
+      "state": "open",
+      "assignees": []
+    },
+    "timeline": [
+      {
+        "event": "renamed"
+      },
+      {
+        "event": "commented"
+      },
+      {
+        "event": "commented"
+      },
+      {
+        "event": "mentioned"
+      },
+      {
+        "event": "subscribed"
+      },
+      {
+        "event": "commented"
+      },
+      {
+        "event": "commented"
+      },
+      {
+        "event": "cross-referenced",
+        "source": {
+          "type": "issue",
+          "issue": {
+            "number": 6183,
+            "state": "closed",
+            "updated_at": "2026-12-11T07:21:12Z",
+            "pull_request": {
+              "merged_at": "2026-12-11T07:21:12Z"
+            }
+          }
+        }
+      },
+      {
+        "event": "commented"
+      }
+    ]
+  },
+  "stale": {
+    "issue": {
+      "html_url": "https://github.com/catchorg/Catch2/issues/3197",
+      "number": 3197,
+      "state": "open",
+      "assignees": []
+    },
+    "timeline": [
+      {
+        "event": "commented"
+      },
+      {
+        "event": "commented"
+      },
+      {
+        "event": "cross-referenced",
+        "source": {
+          "type": "issue",
+          "issue": {
+            "number": 3208,
+            "state": "open",
+            "updated_at": "2026-10-08T12:46:39Z",
+            "pull_request": {
+              "merged_at": null
+            }
+          }
+        }
+      }
+    ]
+  }
+}

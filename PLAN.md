@@ -45,8 +45,8 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 
 ## 6. Try it
 
-- [ ] Live check that reuses the taken rules from milestone 3
-- [ ] Taken, stale PR warning and could-not-check messages
+- [x] Live check that reuses the taken rules from milestone 3
+- [x] Taken, stale PR warning and could-not-check messages
 
 **Check:** tests with recorded GitHub responses cover free, taken, stale PR, rate-limited and offline. In a browser, one real free issue moves to Trying and one real taken issue is refused.
 

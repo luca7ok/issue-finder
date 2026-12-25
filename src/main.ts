@@ -1,12 +1,14 @@
 import projectList from '../projects.json';
 import { formatAge } from './age.ts';
+import { checkIssue, type LiveCheck } from './live-check.ts';
 import { matchesFilters, NO_FILTERS, pickIssue, projectOptions, type Filters } from './pick.ts';
 import { parseIssuePool, type Issue, type IssuePool } from './shared/issue.ts';
 import { LANGUAGES, parseProjects } from './shared/project.ts';
+import type { TakenStatus } from './shared/taken.ts';
 import {
   availableIssues,
+  listIssue,
   loadUserData,
-  saveIssue,
   skipIssue,
   storeUserData,
   type UserData,
@@ -30,12 +32,33 @@ const retryButton = element('retry', HTMLButtonElement);
 const notice = element('notice', HTMLElement);
 const refreshed = element('refreshed', HTMLElement);
 const guide = element('guide', HTMLAnchorElement);
+const check = element('check', HTMLElement);
+const tryButton = element('try', HTMLButtonElement);
+const continueButton = element('continue', HTMLButtonElement);
+const saveButton = element('save', HTMLButtonElement);
+const skipButton = element('skip', HTMLButtonElement);
+const nextButton = element('next', HTMLButtonElement);
+
+const TAKEN_REASONS: Record<Extract<TakenStatus, { taken: true }>['reason'], string> = {
+  closed: 'it is closed',
+  assigned: 'someone is assigned to it',
+  'merged-pr': 'a merged pull request mentions it',
+  'open-pr': 'an active open pull request mentions it',
+};
+
+const UNCHECKED_REASONS: Record<Extract<LiveCheck, { checked: false }>['reason'], string> = {
+  'rate-limited': 'GitHub’s hourly limit for checks is used up',
+  'not-found': 'GitHub can no longer find it',
+  unreachable: 'GitHub could not be reached',
+};
 
 const projects = parseProjects(projectList);
 
 let filters: Filters = NO_FILTERS;
 let pool: IssuePool | undefined;
 let current: Issue | undefined;
+let checking: symbol | undefined;
+const refused = new Set<string>();
 
 function fillSelect(select: HTMLSelectElement, all: string, values: string[], chosen: string): void {
   select.replaceChildren(
@@ -76,6 +99,14 @@ function showCard(issue: Issue, now: Date): void {
   guide.href = issue.contributingUrl ?? '';
 }
 
+function resetActions(): void {
+  checking = undefined;
+  check.textContent = '';
+  tryButton.textContent = 'Try it';
+  for (const button of [tryButton, saveButton, skipButton]) button.hidden = false;
+  for (const button of [continueButton, nextButton]) button.hidden = true;
+}
+
 function showIssue(): void {
   if (!pool) return;
 
@@ -85,14 +116,17 @@ function showIssue(): void {
     data = loadUserData(localStorage);
   } catch {
     current = undefined;
+    resetActions();
     showMessage('Your saved issues in this browser are damaged and could not be read. To start again without them, clear this site’s data in your browser settings.', retryButton);
     return;
   }
 
-  const matching = availableIssues(pool.issues, data, now).filter((issue) =>
-    matchesFilters(issue, filters),
+  const matching = availableIssues(pool.issues, data, now).filter(
+    (issue) => !refused.has(issue.url) && matchesFilters(issue, filters),
   );
-  current = matching.find((issue) => issue.url === current?.url) ?? pickIssue(matching, Math.random);
+  const kept = matching.find((issue) => issue.url === current?.url);
+  if (!kept) resetActions();
+  current = kept ?? pickIssue(matching, Math.random);
 
   if (current) {
     showCard(current, now);
@@ -127,18 +161,64 @@ function setFilters(next: Filters): void {
   showIssue();
 }
 
-function act(change: (data: UserData, issue: Issue) => UserData): void {
-  if (!current) return;
-
+function store(change: (data: UserData) => UserData): boolean {
   try {
-    storeUserData(localStorage, change(loadUserData(localStorage), current));
+    storeUserData(localStorage, change(loadUserData(localStorage)));
   } catch {
     notice.textContent = 'This could not be stored in your browser. Nothing was changed.';
-    return;
+    return false;
   }
 
   notice.textContent = '';
-  showIssue();
+  return true;
+}
+
+function act(change: (data: UserData, issue: Issue) => UserData): void {
+  const issue = current;
+  if (issue && store((data) => change(data, issue))) showIssue();
+}
+
+function moveToTrying(issue: Issue, text: string): void {
+  const stored = store((data) => listIssue(data, issue, 'trying'));
+  resetActions();
+  if (!stored) return;
+
+  check.textContent = text;
+  for (const button of [tryButton, saveButton, skipButton]) button.hidden = true;
+  nextButton.hidden = false;
+  nextButton.focus();
+}
+
+async function tryIssue(): Promise<void> {
+  const issue = current;
+  if (!issue || checking) return;
+
+  resetActions();
+  const attempt = Symbol();
+  checking = attempt;
+  notice.textContent = '';
+  check.textContent = 'Checking on GitHub…';
+
+  const result = await checkIssue(issue, new Date(), (input, init) => fetch(input, init));
+  if (checking !== attempt) return;
+  checking = undefined;
+
+  if (!result.checked) {
+    check.textContent = `This issue could not be checked: ${UNCHECKED_REASONS[result.reason]}.`;
+    tryButton.textContent = 'Try again';
+    continueButton.hidden = false;
+  } else if (result.status.taken) {
+    refused.add(issue.url);
+    showIssue();
+    notice.textContent = `“${issue.title}” is taken: ${TAKEN_REASONS[result.status.reason]}.`;
+  } else if (result.status.stalePullRequest) {
+    moveToTrying(
+      issue,
+      'Moved to Trying. Warning: an open pull request mentions this issue, but it has had no activity for 30 days.',
+    );
+  } else {
+    moveToTrying(issue, 'Moved to Trying.');
+  }
 }
 
 companySelect.addEventListener('change', () => {
@@ -156,11 +236,21 @@ clearButton.addEventListener('click', () => {
 retryButton.addEventListener('click', () => {
   void load();
 });
-element('save', HTMLButtonElement).addEventListener('click', () => {
-  act(saveIssue);
+saveButton.addEventListener('click', () => {
+  act((data, issue) => listIssue(data, issue, 'saved'));
 });
-element('skip', HTMLButtonElement).addEventListener('click', () => {
+skipButton.addEventListener('click', () => {
   act((data, issue) => skipIssue(data, issue, new Date()));
+});
+tryButton.addEventListener('click', () => {
+  void tryIssue();
+});
+continueButton.addEventListener('click', () => {
+  if (current) moveToTrying(current, 'Moved to Trying without a check.');
+});
+nextButton.addEventListener('click', () => {
+  notice.textContent = '';
+  showIssue();
 });
 
 renderFilters();

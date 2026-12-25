@@ -1,0 +1,27 @@
+{
+  "data": {
+    "repository": {
+      "issues": {
+        "pageInfo": { "hasNextPage": false, "endCursor": "Y3Vyc29yOjE=" },
+        "nodes": [
+          {
+            "number": 7,
+            "title": "Fix a typo",
+            "bodyText": "The docs say teh.",
+            "createdAt": "2026-12-01T00:00:00Z",
+            "comments": { "totalCount": 2 },
+            "assignees": { "totalCount": 0 },
+            "labels": { "nodes": [{ "name": "good first issue" }] },
+            "timelineItems": {
+              "pageInfo": { "hasNextPage": false },
+              "nodes": [
+                { "source": {} },
+                { "source": { "state": "CLOSED", "updatedAt": "2026-12-10T00:00:00Z" } }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

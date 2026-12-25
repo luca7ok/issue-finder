@@ -1,5 +1,5 @@
 node_modules/
 dist/
-issues.json
-issues.json.tmp
+/public/issues.json
+/issues.json.tmp
 .env

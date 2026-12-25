@@ -1,6 +1,7 @@
 import type { Candidate } from '../src/shared/pool.ts';
+import { count, date, flag, list, malformed, record, text } from '../src/shared/read.ts';
 import type { Mention } from '../src/shared/taken.ts';
-import { isCount, isDateString, isRecord } from '../src/shared/validate.ts';
+import { isRecord } from '../src/shared/validate.ts';
 
 export interface GitHubOptions {
   fetch: typeof fetch;
@@ -43,34 +44,6 @@ query ($owner: String!, $name: String!, $cursor: String) {
     }
   }
 }`;
-
-function malformed(): never {
-  throw new Error('unexpected response from GitHub');
-}
-
-function record(value: unknown): Record<string, unknown> {
-  return isRecord(value) ? value : malformed();
-}
-
-function list(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : malformed();
-}
-
-function text(value: unknown): string {
-  return typeof value === 'string' ? value : malformed();
-}
-
-function count(value: unknown): number {
-  return isCount(value) ? value : malformed();
-}
-
-function flag(value: unknown): boolean {
-  return typeof value === 'boolean' ? value : malformed();
-}
-
-function date(value: unknown): string {
-  return isDateString(value) ? value : malformed();
-}
 
 const STATES: Record<string, Mention['state']> = {
   OPEN: 'open',

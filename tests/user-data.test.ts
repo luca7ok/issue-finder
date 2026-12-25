@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import {
   availableIssues,
   EMPTY_USER_DATA,
+  listIssue,
   loadUserData,
-  saveIssue,
   skipIssue,
   storeUserData,
 } from '../src/user-data.ts';
@@ -25,20 +25,29 @@ function fakeStorage(initial?: string) {
 
 describe('Save', () => {
   test('keeps the full issue in Saved and out of the pick', () => {
-    const data = saveIssue(EMPTY_USER_DATA, first);
+    const data = listIssue(EMPTY_USER_DATA, first, 'saved');
 
     expect(data.listed).toEqual([{ list: 'saved', issue: first }]);
     expect(availableIssues([first, second], data, now)).toEqual([second]);
   });
 
   test('lists an issue only once', () => {
-    expect(saveIssue(saveIssue(EMPTY_USER_DATA, first), first).listed).toHaveLength(1);
+    expect(listIssue(listIssue(EMPTY_USER_DATA, first, 'saved'), first, 'saved').listed).toHaveLength(1);
   });
 
   test('adds to the issues already listed', () => {
-    const data = saveIssue(saveIssue(EMPTY_USER_DATA, first), second);
+    const data = listIssue(listIssue(EMPTY_USER_DATA, first, 'saved'), second, 'saved');
 
     expect(data.listed.map((entry) => entry.issue)).toEqual([first, second]);
+  });
+});
+
+describe('Try it', () => {
+  test('moves the issue to Trying and out of the pick', () => {
+    const data = listIssue(listIssue(EMPTY_USER_DATA, first, 'saved'), first, 'trying');
+
+    expect(data.listed).toEqual([{ list: 'trying', issue: first }]);
+    expect(availableIssues([first, second], data, now)).toEqual([second]);
   });
 });
 
@@ -69,7 +78,7 @@ describe('storage', () => {
 
   test('restores what was stored', () => {
     const storage = fakeStorage();
-    const data = skipIssue(saveIssue(EMPTY_USER_DATA, first), second, now);
+    const data = skipIssue(listIssue(EMPTY_USER_DATA, first, 'saved'), second, now);
 
     storeUserData(storage, data);
 

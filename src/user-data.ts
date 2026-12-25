@@ -63,9 +63,9 @@ export function storeUserData(storage: Pick<Storage, 'setItem'>, data: UserData)
   storage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-export function saveIssue(data: UserData, issue: Issue): UserData {
+export function listIssue(data: UserData, issue: Issue, list: List): UserData {
   const others = data.listed.filter((entry) => entry.issue.url !== issue.url);
-  return { ...data, listed: [...others, { list: 'saved', issue }] };
+  return { ...data, listed: [...others, { list, issue }] };
 }
 
 function isActive(skip: Skip, now: Date): boolean {
