@@ -2,7 +2,7 @@ import { monthsBefore } from '../src/shared/date.ts';
 import type { Issue } from '../src/shared/issue.ts';
 import { MAX_AGE_MONTHS, selectIssues } from '../src/shared/pool.ts';
 import type { Project } from '../src/shared/project.ts';
-import { fetchCandidates, type GitHubOptions } from './github.ts';
+import { fetchCandidates, RateLimitError, type GitHubOptions } from './github.ts';
 
 interface Options extends GitHubOptions {
   now: Date;
@@ -21,6 +21,8 @@ async function collectProject(project: Project, since: Date, options: Options): 
     const candidates = await fetchCandidates(project.repo, since, options);
     return { issues: selectIssues(project, candidates, options.now), failures: [] };
   } catch (error) {
+    if (error instanceof RateLimitError) throw error;
+
     const problem = error instanceof Error ? error.message : String(error);
     return { issues: [], failures: [`${project.repo}: ${problem}`] };
   }

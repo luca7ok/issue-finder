@@ -9,6 +9,12 @@ export interface GitHubOptions {
   wait: (milliseconds: number) => Promise<unknown>;
 }
 
+export class RateLimitError extends Error {
+  constructor() {
+    super('GitHub rate limit reached');
+  }
+}
+
 interface Page {
   candidates: Candidate[];
   oldest: string | undefined;
@@ -96,6 +102,11 @@ function parsePage(value: unknown): Page {
   };
 }
 
+function isRateLimited({ status, headers }: Response): boolean {
+  if (status === 429) return true;
+  return status === 403 && (headers.has('retry-after') || headers.get('x-ratelimit-remaining') === '0');
+}
+
 function retryDelay(response: Response | undefined, attempt: number): number | undefined {
   const backoff = RETRY_MS * attempt;
   if (response === undefined || response.status >= 500) return backoff;
@@ -119,7 +130,9 @@ async function request(body: string, options: GitHubOptions): Promise<unknown> {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (response.ok) return await response.json();
-      failure = new Error(`GitHub answered ${String(response.status)}`);
+      failure = isRateLimited(response)
+        ? new RateLimitError()
+        : new Error(`GitHub answered ${String(response.status)}`);
     } catch (error) {
       response = undefined;
       failure = error;
@@ -146,7 +159,8 @@ export async function fetchCandidates(
 
     const errors = isRecord(body) ? body.errors : undefined;
     if (Array.isArray(errors) && errors.length > 0) {
-      throw new Error(text(record(errors[0]).message));
+      const message = text(record(errors[0]).message);
+      throw /rate limit/i.test(message) ? new RateLimitError() : new Error(message);
     }
 
     const page = parsePage(body);

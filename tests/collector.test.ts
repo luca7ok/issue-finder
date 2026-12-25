@@ -209,6 +209,20 @@ describe('collectIssues', () => {
     );
   });
 
+  test.each<[string, () => Response]>([
+    ['a GraphQL error', () => Response.json({ errors: [{ type: 'RATE_LIMITED', message: 'API rate limit exceeded' }] })],
+    ['a secondary GraphQL error', () => Response.json({ errors: [{ message: 'You have exceeded a secondary rate limit.' }] })],
+    ['a 429', () => new Response(null, { status: 429 })],
+    ['a 403', () => new Response(null, { status: 403, headers: { 'x-ratelimit-remaining': '0' } })],
+    ['a lasting secondary limit', () => new Response(null, { status: 403, headers: { 'retry-after': '30' } })],
+  ])('fails when one project hits the rate limit with %s', async (_name, limited) => {
+    const fake = github(({ name }) => (name === 'limited' ? limited() : response()));
+
+    await expect(collect([curl, named('a'), named('limited')], fake.fetch)).rejects.toThrow(
+      'GitHub rate limit reached',
+    );
+  });
+
   test('carries on when half fail', async () => {
     const fake = github(({ name }) =>
       name === 'curl' ? response() : new Response(null, { status: 404 }),
