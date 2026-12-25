@@ -19,6 +19,7 @@ import './style.css';
 const companySelect = element('company', HTMLSelectElement);
 const projectSelect = element('project', HTMLSelectElement);
 const languageSelect = element('language', HTMLSelectElement);
+const beginnerToggle = element('beginner-only', HTMLInputElement);
 const card = element('card', HTMLElement);
 const message = element('message', HTMLElement);
 const messageText = element('message-text', HTMLElement);
@@ -70,6 +71,7 @@ function renderFilters(): void {
   fillSelect(companySelect, 'All companies', companies, filters.company);
   fillSelect(projectSelect, 'All projects', projectOptions(projects, filters), filters.repo);
   fillSelect(languageSelect, 'All languages', [...LANGUAGES], filters.language);
+  beginnerToggle.checked = filters.beginner;
 }
 
 function showMessage(text: string, button?: HTMLButtonElement): void {
@@ -125,7 +127,7 @@ function showIssue(): void {
 
   if (current) {
     showCard(current, now);
-  } else if (Object.values(filters).some((value) => value !== '')) {
+  } else if (Object.values(filters).some(Boolean)) {
     showMessage('No issues match these filters.', clearButton);
   } else {
     showMessage('No issues left for now. Skipped issues return after 14 days.');
@@ -228,6 +230,9 @@ projectSelect.addEventListener('change', () => {
 });
 languageSelect.addEventListener('change', () => {
   setFilters({ ...filters, language: languageSelect.value });
+});
+beginnerToggle.addEventListener('change', () => {
+  setFilters({ ...filters, beginner: beginnerToggle.checked });
 });
 clearButton.addEventListener('click', () => {
   setFilters(NO_FILTERS);

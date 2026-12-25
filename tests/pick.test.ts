@@ -44,6 +44,26 @@ describe('matchesFilters', () => {
   });
 });
 
+describe('the beginner filter', () => {
+  const tagged = issue({ number: 10, beginner: true });
+  const mixed = [...pool, tagged];
+
+  test('keeps only tagged issues when on, and every issue when off', () => {
+    expect(mixed.filter((item) => matchesFilters(item, { ...NO_FILTERS, beginner: true }))).toEqual([tagged]);
+    expect(mixed.filter((item) => matchesFilters(item, NO_FILTERS))).toEqual(mixed);
+  });
+
+  test('combines with the other filters', () => {
+    const filters = { ...NO_FILTERS, beginner: true, company: 'Google' };
+
+    expect(mixed.filter((item) => matchesFilters(item, filters))).toEqual([]);
+  });
+
+  test('leaves the project list alone', () => {
+    expect(projectOptions([curl, benchmark], { ...NO_FILTERS, beginner: true })).toHaveLength(2);
+  });
+});
+
 describe('projectOptions', () => {
   test('lists projects in order for the chosen company and language', () => {
     const all = [curl, ...google.slice(0, 1), benchmark];

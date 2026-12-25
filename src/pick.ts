@@ -5,11 +5,12 @@ export interface Filters {
   company: string;
   repo: string;
   language: string;
+  beginner: boolean;
 }
 
-export const NO_FILTERS: Filters = { company: '', repo: '', language: '' };
+export const NO_FILTERS: Filters = { company: '', repo: '', language: '', beginner: false };
 
-export function matchesFilters(project: Project, filters: Filters): boolean {
+function matchesProject(project: Project, filters: Filters): boolean {
   return (
     (filters.company === '' || project.company === filters.company) &&
     (filters.repo === '' || project.repo === filters.repo) &&
@@ -17,9 +18,13 @@ export function matchesFilters(project: Project, filters: Filters): boolean {
   );
 }
 
+export function matchesFilters(issue: Issue, filters: Filters): boolean {
+  return matchesProject(issue, filters) && (!filters.beginner || issue.beginner);
+}
+
 export function projectOptions(projects: Project[], filters: Filters): string[] {
   return projects
-    .filter((project) => matchesFilters(project, { ...filters, repo: '' }))
+    .filter((project) => matchesProject(project, { ...filters, repo: '' }))
     .map((project) => project.repo)
     .sort((a, b) => a.localeCompare(b, 'en'));
 }

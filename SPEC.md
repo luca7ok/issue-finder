@@ -9,7 +9,7 @@ It is a personal tool on a public URL, used from one browser.
 - 100-150 hand-reviewed projects from big, medium and small companies, plus other software that welcomes contributions
 - Projects whose main language is C++, C, Python or Java
 - Issues with or without a beginner tag
-- One random issue at a time, with filters by company, project and language
+- One random issue at a time, with filters by company, project and language, and a toggle for beginner-tagged issues only
 - Try it, Save and Skip
 - Five personal lists, with export and import
 - Automatic issue refresh every 6 hours
