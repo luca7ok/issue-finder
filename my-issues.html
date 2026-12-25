@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>My issues · issue-finder</title>
+  </head>
+  <body>
+    <header>
+      <h1>issue-finder</h1>
+      <nav aria-label="Pages">
+        <a href="./">Find an issue</a>
+        <a href="./my-issues.html" aria-current="page">My issues</a>
+      </nav>
+    </header>
+    <main>
+      <div class="actions">
+        <button id="export" type="button">Export</button>
+        <button id="import" type="button">Import</button>
+        <input id="file" type="file" accept=".json,application/json" aria-label="File to import" hidden />
+      </div>
+      <p id="notice" role="alert"></p>
+      <div id="lists"></div>
+    </main>
+    <script type="module" src="/src/my-issues.ts"></script>
+  </body>
+</html>

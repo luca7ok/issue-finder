@@ -52,8 +52,8 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 
 ## 7. My issues
 
-- [ ] Five lists, with moving between them
-- [ ] Export and import
+- [x] Five lists, with moving between them
+- [x] Export and import
 
 **Check:** lists survive a reload. Export, clear, then import restores the same data. Importing an invalid file changes nothing.
 

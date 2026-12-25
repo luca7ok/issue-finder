@@ -2,7 +2,11 @@ import { describe, expect, test } from 'vitest';
 import {
   availableIssues,
   EMPTY_USER_DATA,
+  exportUserData,
+  importUserData,
+  issuesIn,
   listIssue,
+  LISTS,
   loadUserData,
   skipIssue,
   storeUserData,
@@ -51,6 +55,37 @@ describe('Try it', () => {
   });
 });
 
+describe('My issues', () => {
+  const moves = LISTS.flatMap((from) => LISTS.map((to) => [from, to] as const));
+
+  test.each(moves)('moves an issue from %s to %s', (from, to) => {
+    const start = listIssue(listIssue(EMPTY_USER_DATA, first, from), second, from);
+    const data = listIssue(start, first, to);
+
+    for (const list of LISTS) {
+      const expected = [...(list === from ? [second] : []), ...(list === to ? [first] : [])];
+      expect(issuesIn(data, list)).toEqual(expected);
+    }
+  });
+});
+
+describe('Export and import', () => {
+  test('restores every list and skip after the data is cleared', () => {
+    const listed = LISTS.reduce(
+      (data, list, index) => listIssue(data, issue({ number: index + 10 }), list),
+      EMPTY_USER_DATA,
+    );
+    const data = skipIssue(listed, first, now);
+    const file = exportUserData(data);
+
+    const storage = fakeStorage();
+    expect(loadUserData(storage)).toEqual(EMPTY_USER_DATA);
+    storeUserData(storage, importUserData(file));
+
+    expect(loadUserData(storage)).toEqual(data);
+  });
+});
+
 describe('Skip', () => {
   const data = skipIssue(EMPTY_USER_DATA, first, now);
 
@@ -92,9 +127,14 @@ describe('storage', () => {
     ['missing skips', '{"listed":[]}'],
     ['an unknown list', JSON.stringify({ listed: [{ list: 'other', issue: first }], skipped: [] })],
     ['a broken issue', JSON.stringify({ listed: [{ list: 'saved', issue: { ...first, url: 'javascript:alert(1)' } }], skipped: [] })],
+    [
+      'an issue in two lists',
+      JSON.stringify({ listed: [{ list: 'saved', issue: first }, { list: 'tried', issue: first }], skipped: [] }),
+    ],
     ['a bad skip time', JSON.stringify({ listed: [], skipped: [{ url: first.url, skippedAt: 'x' }] })],
     ['a skip without a link', JSON.stringify({ listed: [], skipped: [{ skippedAt: now.toISOString() }] })],
   ])('rejects %s', (_name, stored) => {
     expect(() => loadUserData(fakeStorage(stored))).toThrow();
+    expect(() => importUserData(stored)).toThrow();
   });
 });

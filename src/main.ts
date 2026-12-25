@@ -1,5 +1,6 @@
 import projectList from '../projects.json';
 import { formatAge } from './age.ts';
+import { element } from './dom.ts';
 import { checkIssue, type LiveCheck } from './live-check.ts';
 import { matchesFilters, NO_FILTERS, pickIssue, projectOptions, type Filters } from './pick.ts';
 import { parseIssuePool, type Issue, type IssuePool } from './shared/issue.ts';
@@ -14,12 +15,6 @@ import {
   type UserData,
 } from './user-data.ts';
 import './style.css';
-
-function element<T extends HTMLElement>(id: string, type: new () => T): T {
-  const found = document.getElementById(id);
-  if (!(found instanceof type)) throw new Error(`#${id} is missing`);
-  return found;
-}
 
 const companySelect = element('company', HTMLSelectElement);
 const projectSelect = element('project', HTMLSelectElement);
@@ -117,7 +112,7 @@ function showIssue(): void {
   } catch {
     current = undefined;
     resetActions();
-    showMessage('Your saved issues in this browser are damaged and could not be read. To start again without them, clear this site’s data in your browser settings.', retryButton);
+    showMessage('Your saved issues in this browser are damaged and could not be read. To replace them, import an exported file under My issues. To start again without them, clear this site’s data in your browser settings.', retryButton);
     return;
   }
 
@@ -135,6 +130,10 @@ function showIssue(): void {
   } else {
     showMessage('No issues left for now. Skipped issues return after 14 days.');
   }
+}
+
+function refreshIssue(): void {
+  if (nextButton.hidden) showIssue();
 }
 
 async function load(): Promise<void> {
@@ -251,6 +250,10 @@ continueButton.addEventListener('click', () => {
 nextButton.addEventListener('click', () => {
   notice.textContent = '';
   showIssue();
+});
+window.addEventListener('storage', refreshIssue);
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) refreshIssue();
 });
 
 renderFilters();

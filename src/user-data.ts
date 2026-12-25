@@ -1,9 +1,9 @@
 import { parseIssue, type Issue } from './shared/issue.ts';
 import { isDateString, isRecord } from './shared/validate.ts';
 
-const LISTS = ['saved', 'trying', 'solved', 'tried', 'taken'] as const;
+export const LISTS = ['saved', 'trying', 'solved', 'tried', 'taken'] as const;
 
-type List = (typeof LISTS)[number];
+export type List = (typeof LISTS)[number];
 
 interface ListedIssue {
   list: List;
@@ -26,7 +26,7 @@ const STORAGE_KEY = 'issue-finder';
 const SKIP_DAYS = 14;
 const DAY_MS = 86_400_000;
 
-function isList(value: unknown): value is List {
+export function isList(value: unknown): value is List {
   return LISTS.some((list) => list === value);
 }
 
@@ -51,12 +51,25 @@ function parseUserData(value: unknown): UserData {
     throw new Error('The stored data must have listed and skipped issues');
   }
 
-  return { listed: value.listed.map(parseListedIssue), skipped: value.skipped.map(parseSkip) };
+  const listed = value.listed.map(parseListedIssue);
+  if (new Set(listed.map((entry) => entry.issue.url)).size < listed.length) {
+    throw new Error('An issue can be in one list only');
+  }
+
+  return { listed, skipped: value.skipped.map(parseSkip) };
+}
+
+export function exportUserData(data: UserData): string {
+  return JSON.stringify(data, null, 2);
+}
+
+export function importUserData(text: string): UserData {
+  return parseUserData(JSON.parse(text));
 }
 
 export function loadUserData(storage: Pick<Storage, 'getItem'>): UserData {
   const stored = storage.getItem(STORAGE_KEY);
-  return stored === null ? EMPTY_USER_DATA : parseUserData(JSON.parse(stored));
+  return stored === null ? EMPTY_USER_DATA : importUserData(stored);
 }
 
 export function storeUserData(storage: Pick<Storage, 'setItem'>, data: UserData): void {
@@ -66,6 +79,10 @@ export function storeUserData(storage: Pick<Storage, 'setItem'>, data: UserData)
 export function listIssue(data: UserData, issue: Issue, list: List): UserData {
   const others = data.listed.filter((entry) => entry.issue.url !== issue.url);
   return { ...data, listed: [...others, { list, issue }] };
+}
+
+export function issuesIn(data: UserData, list: List): Issue[] {
+  return data.listed.filter((entry) => entry.list === list).map((entry) => entry.issue);
 }
 
 function isActive(skip: Skip, now: Date): boolean {
