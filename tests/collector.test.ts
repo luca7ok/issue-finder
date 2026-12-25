@@ -219,6 +219,32 @@ describe('collectIssues', () => {
     });
   });
 
+  test('starts the next project without waiting for a slow one', async () => {
+    let release: (value: Response) => void = () => {};
+    const slow = new Promise<Response>((resolve) => { release = resolve; });
+    const many = Array.from({ length: 20 }, (_, i) => named(String(i)));
+    const done: string[] = [];
+    const fetchFake: typeof fetch = (_input, init) => {
+      const { variables } = JSON.parse(init?.body as string) as { variables: Variables };
+      return variables.name === '0' ? slow : Promise.resolve(response());
+    };
+
+    const running = collectIssues(many, {
+      fetch: fetchFake,
+      token: 'test-token',
+      now,
+      wait: () => Promise.resolve(),
+      onProgress: (repo) => {
+        done.push(repo);
+        if (done.length === 19) release(response());
+      },
+    });
+
+    const result = await running;
+    expect(done.at(-1)).toBe('curl/0');
+    expect(result.issues.map((issue) => issue.repo)).toEqual(many.map((project) => project.repo));
+  }, 1000);
+
   test('covers projects beyond the first batch', async () => {
     const many = Array.from({ length: 11 }, (_, i) => named(String(i)));
 

@@ -6,6 +6,7 @@ import { fetchCandidates, type GitHubOptions } from './github.ts';
 
 interface Options extends GitHubOptions {
   now: Date;
+  onProgress?: (repo: string) => void;
 }
 
 interface Collection {
@@ -13,29 +14,33 @@ interface Collection {
   failures: string[];
 }
 
-const BATCH_SIZE = 4;
+const CONCURRENCY = 8;
+
+async function collectProject(project: Project, since: Date, options: Options): Promise<Collection> {
+  try {
+    const candidates = await fetchCandidates(project.repo, since, options);
+    return { issues: selectIssues(project, candidates, options.now), failures: [] };
+  } catch (error) {
+    const problem = error instanceof Error ? error.message : String(error);
+    return { issues: [], failures: [`${project.repo}: ${problem}`] };
+  }
+}
 
 export async function collectIssues(projects: Project[], options: Options): Promise<Collection> {
   const since = monthsBefore(options.now, MAX_AGE_MONTHS);
-  const issues: Issue[] = [];
-  const failures: string[] = [];
+  const results = projects.map((): Collection => ({ issues: [], failures: [] }));
+  const queue = projects.entries();
 
-  for (let start = 0; start < projects.length; start += BATCH_SIZE) {
-    const batch = projects.slice(start, start + BATCH_SIZE).map(async (project) => {
-      try {
-        const candidates = await fetchCandidates(project.repo, since, options);
-        return { issues: selectIssues(project, candidates, options.now) };
-      } catch (error) {
-        const problem = error instanceof Error ? error.message : String(error);
-        return { failure: `${project.repo}: ${problem}` };
-      }
-    });
-
-    for (const result of await Promise.all(batch)) {
-      if (result.issues) issues.push(...result.issues);
-      else failures.push(result.failure);
+  const work = async () => {
+    for (const [index, project] of queue) {
+      results[index] = await collectProject(project, since, options);
+      options.onProgress?.(project.repo);
     }
-  }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, work));
+
+  const issues = results.flatMap((result) => result.issues);
+  const failures = results.flatMap((result) => result.failures);
 
   if (failures.length * 2 > projects.length) {
     const summary = `${String(failures.length)} of ${String(projects.length)} projects failed`;

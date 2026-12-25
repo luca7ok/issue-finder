@@ -14,11 +14,16 @@ if (!token) {
 const file = new URL('../projects.json', import.meta.url);
 const projects = parseProjects(JSON.parse(await readFile(file, 'utf8')));
 const now = new Date();
+let finished = 0;
 const { issues, failures } = await collectIssues(projects, {
   fetch,
   token,
   now,
   wait: setTimeout,
+  onProgress: (repo) => {
+    finished += 1;
+    console.log(`${String(finished)}/${String(projects.length)} ${repo}`);
+  },
 });
 
 const pool = parseIssuePool({ collectedAt: now.toISOString(), issues });
