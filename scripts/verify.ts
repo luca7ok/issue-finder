@@ -1,3 +1,4 @@
+import { monthsBefore } from '../src/shared/date.ts';
 import type { Project } from '../src/shared/project.ts';
 
 interface Repository {
@@ -34,16 +35,6 @@ function isRepository(value: unknown): value is Repository {
     typeof repo.pushed_at === 'string' &&
     !Number.isNaN(Date.parse(repo.pushed_at))
   );
-}
-
-function monthsBefore(date: Date, months: number): Date {
-  const result = new Date(date);
-  result.setUTCDate(1);
-  result.setUTCMonth(result.getUTCMonth() - months);
-  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0));
-  result.setUTCDate(Math.min(date.getUTCDate(), lastDay.getUTCDate()));
-
-  return result;
 }
 
 function repositoryProblems(project: Project, repo: Repository, now: Date): string[] {

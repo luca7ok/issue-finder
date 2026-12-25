@@ -21,10 +21,10 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 
 ## 3. Issue collector
 
-- [ ] Shared `Issue` type and validation
-- [ ] Taken rules, filters, ranking and the limit of 10 per project, as pure functions
+- [x] Shared `Issue` type and validation
+- [x] Taken rules, filters, ranking and the limit of 10 per project, as pure functions
 - [ ] `npm run collect`, which writes `issues.json`
-- [ ] One failing project is reported and doesn't stop the run. If most fail, the run fails and writes nothing
+- [x] One failing project is reported and doesn't stop the run. If most fail, the run fails and writes nothing
 
 **Check:** tests cover every row of the taken table, each filter limit and the ranking order. A real run writes a valid `issues.json` with at most 10 issues per project.
 

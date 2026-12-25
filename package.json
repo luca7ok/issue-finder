@@ -12,7 +12,8 @@
     "typecheck": "tsc && tsc -p scripts && tsc -p tests",
     "build": "vite build",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "verify:projects": "node scripts/verify-projects.ts"
+    "verify:projects": "node scripts/verify-projects.ts",
+    "collect": "node scripts/collect.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

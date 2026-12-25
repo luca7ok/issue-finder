@@ -1,3 +1,5 @@
+import { isRecord } from './validate.ts';
+
 export const LANGUAGES = ['C++', 'C', 'Python', 'Java'] as const;
 
 export type Language = (typeof LANGUAGES)[number];
@@ -24,10 +26,6 @@ export function isExcluded(repo: string): boolean {
   return EXCLUDED_REPOS.includes(repo.toLowerCase());
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function isLanguage(value: unknown): value is Language {
   return LANGUAGES.some((language) => language === value);
 }
@@ -36,7 +34,7 @@ function isHttpsUrl(value: unknown): value is string {
   return typeof value === 'string' && URL.canParse(value) && new URL(value).protocol === 'https:';
 }
 
-function parseProject(value: unknown, index: number): Project {
+export function parseProject(value: unknown, index: number): Project {
   const fail = (problem: string): never => {
     throw new Error(`Project ${String(index + 1)}: ${problem}`);
   };
