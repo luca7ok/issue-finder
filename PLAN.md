@@ -13,9 +13,9 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 
 ## 2. Project list
 
-- [ ] Shared `Project` type and validation
-- [ ] `projects.json` with 100-150 projects
-- [ ] `npm run verify:projects`, which checks every project against GitHub
+- [x] Shared `Project` type and validation
+- [x] `projects.json` with 100-150 projects
+- [x] `npm run verify:projects`, which checks every project against GitHub
 
 **Check:** the script confirms that every project exists, is active, isn't archived, uses an allowed language and isn't on the exclude list. Luca reviews the list.
 

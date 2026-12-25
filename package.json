@@ -3,15 +3,16 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc && tsc -p tests",
+    "typecheck": "tsc && tsc -p scripts && tsc -p tests",
     "build": "vite build",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "verify:projects": "node scripts/verify-projects.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
