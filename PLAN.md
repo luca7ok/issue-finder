@@ -36,10 +36,10 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 
 ## 5. Main page
 
-- [ ] Card, filters and last-refreshed time
-- [ ] Random pick by company, then project, then issue
-- [ ] Save and Skip, stored in `localStorage`
-- [ ] Empty and failed-to-load states
+- [x] Card, filters and last-refreshed time
+- [x] Random pick by company, then project, then issue
+- [x] Save and Skip, stored in `localStorage`
+- [x] Empty and failed-to-load states
 
 **Check:** tests cover the pick, the filters, and a skipped issue returning after 14 days. In a browser, Save and Skip each show another issue, and neither issue returns after a reload.
 

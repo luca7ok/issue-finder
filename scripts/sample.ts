@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { parseIssuePool } from '../src/shared/issue.ts';
 import { formatSample, sampleIssues } from './sampler.ts';
 
-const file = new URL('../issues.json', import.meta.url);
+const file = new URL('../public/issues.json', import.meta.url);
 
 if (!existsSync(file)) {
   console.error('Run npm run collect first.');

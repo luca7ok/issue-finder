@@ -20,7 +20,7 @@ export function issueUrl(repo: string, number: number): string {
   return `https://github.com/${repo}/issues/${String(number)}`;
 }
 
-function parseIssue(value: unknown, index: number): Issue {
+export function parseIssue(value: unknown, index: number): Issue {
   const fail = (problem: string): never => {
     throw new Error(`Issue ${String(index + 1)}: ${problem}`);
   };

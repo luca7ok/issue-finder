@@ -1,4 +1,4 @@
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { setTimeout } from 'node:timers/promises';
 import { parseIssuePool } from '../src/shared/issue.ts';
 import { parseProjects } from '../src/shared/project.ts';
@@ -27,8 +27,9 @@ const { issues, failures } = await collectIssues(projects, {
 });
 
 const pool = parseIssuePool({ collectedAt: now.toISOString(), issues });
-const output = new URL('../issues.json', import.meta.url);
+const output = new URL('../public/issues.json', import.meta.url);
 const draft = new URL('../issues.json.tmp', import.meta.url);
+await mkdir(new URL('.', output), { recursive: true });
 await writeFile(draft, `${JSON.stringify(pool)}\n`);
 await rename(draft, output);
 

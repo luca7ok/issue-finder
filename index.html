@@ -3,10 +3,49 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>issue-finder</title>
   </head>
   <body>
-    <main id="app"></main>
+    <header>
+      <h1>issue-finder</h1>
+    </header>
+    <main>
+      <form id="filters" aria-label="Filters">
+        <label>Company <select id="company"></select></label>
+        <label>Project <select id="project"></select></label>
+        <label>Language <select id="language"></select></label>
+      </form>
+      <div aria-live="polite">
+        <article id="card" hidden>
+          <p id="source"></p>
+          <h2 id="title" dir="auto"></h2>
+          <ul id="facts">
+            <li id="issue-language"></li>
+            <li id="age"></li>
+            <li id="beginner"></li>
+          </ul>
+          <p id="excerpt" dir="auto"></p>
+          <p id="links">
+            <a id="open" target="_blank" rel="noopener noreferrer">Open on GitHub</a>
+            <a id="guide" target="_blank" rel="noopener noreferrer">Contribution guide</a>
+          </p>
+          <div class="actions">
+            <button id="save" type="button">Save</button>
+            <button id="skip" type="button">Skip</button>
+          </div>
+        </article>
+        <section id="message">
+          <p id="message-text"></p>
+          <button id="clear" type="button" hidden>Clear filters</button>
+          <button id="retry" type="button" hidden>Try again</button>
+        </section>
+      </div>
+      <p id="notice" role="alert"></p>
+    </main>
+    <footer>
+      <p id="refreshed"></p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
