@@ -7,7 +7,7 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 - [x] Vite and TypeScript in strict mode, with a placeholder page
 - [x] Vitest with one real test, ESLint and type checking
 - [x] `npm run check` runs lint, type check, tests and build
-- [ ] GitHub Actions workflow that runs `npm run check` on every push
+- [x] GitHub Actions workflow that runs `npm run check` on every push
 
 **Check:** `npm run check` passes from a clean `npm ci`, locally and in GitHub Actions. The Actions half needs a GitHub repository.
 
