@@ -30,7 +30,7 @@ Work on one milestone at a time, in order. A milestone is done only when its che
 
 ## 4. Quality gate
 
-- [ ] `npm run sample`, which prints 25 random tagged and 25 random untagged issues with links
+- [x] `npm run sample`, which prints 25 random tagged and 25 random untagged issues with links
 
 **Check:** Luca reviews both groups. At least 18 of 25 in each must be simple and free. If a group fails, adjust the rules, update SPEC.md and sample again. Don't start milestone 5 before this passes.
 
